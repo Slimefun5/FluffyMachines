@@ -15,6 +15,7 @@ import io.ncbpfluffybear.fluffymachines.utils.MaterialCompat;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import io.ncbpfluffybear.fluffymachines.utils.CompatUtils;
 import org.bukkit.entity.Player;
@@ -32,6 +33,10 @@ public class ExpDispenser extends MultiBlockMachine {
         setGuideType("machines");
     }
 
+    /**
+     * @implNote Bottles are removed by slot: on 1.8 to 1.10 a live inventory stack set to amount 0 stays in the
+     *           dispenser, so every bottle paid out its experience and was kept (see core's {@code InventoryCompat#consumeSlot}).
+     */
     @Override
     public void onInteract(Player p, Block b) {
         Block dispenser = b.getRelative(0, -1, 0);
@@ -46,10 +51,12 @@ public class ExpDispenser extends MultiBlockMachine {
         InventoryHolder container = (InventoryHolder) state;
         int experience = 0;
 
-        for (ItemStack bottle : container.getInventory().getContents()) {
+        Inventory inventory = container.getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack bottle = inventory.getItem(slot);
             if (bottle != null && bottle.getType() == MaterialCompat.safe(XMaterial.EXPERIENCE_BOTTLE)) { // Search for xp bottles
                 experience += EXP_PER_BOTTLE * bottle.getAmount(); // Collect experience from bottle
-                bottle.setAmount(0); // Delete bottle
+                inventory.setItem(slot, null);
             }
         }
 
