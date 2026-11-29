@@ -510,7 +510,8 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
      *
      * @param item1 is the first item to compare
      * @param item2 is the second item to compare
-     * @return if the items have the same meta
+     * @return if the items have the same meta and the same Slimefun id
+     * @implNote the id is compared explicitly so a vanilla stack renamed to an id never matches the real item (see #14).
      */
     private boolean matchMeta(ItemStack item1, ItemStack item2) {
         // It seems the meta comparisons are heavier than type checks
@@ -522,7 +523,8 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
             return true; // Match by type
         }
 
-        return item1.getItemMeta().equals(item2.getItemMeta());
+        return item1.getItemMeta().equals(item2.getItemMeta())
+                && Slimefun.getItemDataService().getItemData(item1).equals(Slimefun.getItemDataService().getItemData(item2));
     }
 
     /**
