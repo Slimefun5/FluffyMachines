@@ -14,6 +14,7 @@ import io.github.thebusybiscuit.slimefun5.libraries.dough.collections.Pair;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.items.CustomItemStack;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.protection.Interaction;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import io.ncbpfluffybear.fluffymachines.FluffyMachines;
 import io.ncbpfluffybear.fluffymachines.utils.Messages;
 import io.ncbpfluffybear.fluffymachines.utils.Utils;
@@ -190,12 +191,14 @@ public class CargoManipulator extends SimpleSlimefunItem<ItemUseHandler> impleme
                 }
 
                 // Consume item in player inventory
-                for (ItemStack playerItem : playerInventory) {
+                for (int playerSlot = 0; playerSlot < playerInventory.getSize(); playerSlot++) {
+                    final ItemStack playerItem = playerInventory.getItem(playerSlot);
                     if (SlimefunUtils.isItemSimilar(playerItem, filterItems[i], false, false)) {
-                        playerItem.setAmount(playerItem.getAmount() - 1);
+                        final ItemStack single = CustomItemStack.create(playerItem, 1);
+                        InventoryCompat.consumeSlot(playerInventory, playerSlot, 1, false);
 
                         // Insert item into node menu
-                        nodeMenu.replaceExistingItem(CARGO_SLOTS[i], CustomItemStack.create(playerItem, 1));
+                        nodeMenu.replaceExistingItem(CARGO_SLOTS[i], single);
                         break;
                     }
                 }
