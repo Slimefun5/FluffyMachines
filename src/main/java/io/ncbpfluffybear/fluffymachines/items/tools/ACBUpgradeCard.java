@@ -14,6 +14,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import org.bukkit.ChatColor;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import io.ncbpfluffybear.fluffymachines.utils.HandCompat;
 import org.bukkit.inventory.ItemStack;
 
@@ -51,7 +52,6 @@ public class ACBUpgradeCard extends SimpleSlimefunItem<ItemHandler> {
             Block b = optB.get();
             SlimefunItem sfItem = BlockStorage.check(b);
             Player p = e.getPlayer();
-            ItemStack card = p.getInventory().getItemInHand();
 
             // Make sure the block is an ACB
             if (sfItem == null || sfItem != FluffyItems.ADVANCED_CHARGING_BENCH.getItem()) {
@@ -72,7 +72,7 @@ public class ACBUpgradeCard extends SimpleSlimefunItem<ItemHandler> {
             BlockStorage.addBlockInfo(b.getLocation(), "tier", String.valueOf(upgradedTier));
 
             // Remove a card
-            card.setAmount(card.getAmount() - 1);
+            InventoryCompat.consumeHeldItem(p, e.getHand(), 1, false);
 
             Messages.send(e.getPlayer(), ChatColor.GREEN, "charging-bench.upgraded", "This %item% has been upgraded! %tier%",
                     line -> line.replace("%item%", Messages.itemName(e.getPlayer(), FluffyItems.ADVANCED_CHARGING_BENCH))
