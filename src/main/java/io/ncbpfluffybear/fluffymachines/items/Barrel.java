@@ -511,7 +511,7 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
      * @param item1 is the first item to compare
      * @param item2 is the second item to compare
      * @return if the items have the same meta and the same Slimefun id
-     * @implNote the id is compared explicitly so a vanilla stack renamed to an id never matches the real item (see #14).
+     * @implNote the id is compared explicitly so a vanilla stack renamed to an id never matches the real item (see https://github.com/Slimefun5/Slimefun5/issues/14).
      */
     private boolean matchMeta(ItemStack item1, ItemStack item2) {
         // It seems the meta comparisons are heavier than type checks
