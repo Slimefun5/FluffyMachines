@@ -10,6 +10,7 @@ import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockPlaceHandler;
 import io.github.thebusybiscuit.slimefun5.core.networks.energy.EnergyNetComponentType;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.collections.Pair;
+import io.github.thebusybiscuit.slimefun5.libraries.dough.inventory.InvUtils;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.items.CustomItemStack;
 import io.github.thebusybiscuit.slimefun5.utils.ChestMenuUtils;
 import io.ncbpfluffybear.fluffymachines.FluffyMachines;
@@ -447,7 +448,15 @@ public class AutoCraftingTable extends SlimefunItem implements EnergyNetComponen
     }
 
     private void craft(BlockMenu menu, ItemStack item) {
-        if (!menu.fits(item, getOutputSlots())) {
+        List<ItemStack> ingredients = new ArrayList<>();
+        for (int slot : getInputSlots()) {
+            if (menu.getItemInSlot(slot) != null) {
+                ingredients.add(CustomItemStack.create(menu.getItemInSlot(slot), 1));
+            }
+        }
+
+        ItemStack[] outputs = Utils.withEmptyContainers(item, ingredients);
+        if (!InvUtils.fitAll(menu.toInventory(), outputs, getOutputSlots())) {
             if (menu.hasViewer()) {
                 menu.replaceExistingItem(statusSlot, CustomItemStack.create(new ItemStack(MaterialCompat.safe(XMaterial.RED_STAINED_GLASS_PANE)),
                         "&c&lOutput slots full"));
@@ -467,7 +476,9 @@ public class AutoCraftingTable extends SlimefunItem implements EnergyNetComponen
             }
         }
 
-        menu.pushItem(item, getOutputSlots());
+        for (ItemStack output : outputs) {
+            menu.pushItem(output, getOutputSlots());
+        }
     }
 
     public static ItemStack createKeyItem(Material material) {

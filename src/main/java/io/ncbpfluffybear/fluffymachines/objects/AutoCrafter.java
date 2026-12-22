@@ -21,10 +21,12 @@ import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
 import me.mrCookieSlime.Slimefun.api.inventory.DirtyChestMenu;
 import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
+import io.github.thebusybiscuit.slimefun5.libraries.dough.inventory.InvUtils;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.items.CustomItemStack;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.protection.Interaction;
 import org.bukkit.Material;
 import io.ncbpfluffybear.fluffymachines.utils.MaterialCompat;
+import io.ncbpfluffybear.fluffymachines.utils.Utils;
 import io.github.thebusybiscuit.slimefun5.libraries.xseries.XMaterial;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -35,8 +37,11 @@ import org.bukkit.inventory.ItemStack;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class AutoCrafter extends SlimefunItem implements EnergyNetComponent {
 
@@ -271,10 +276,11 @@ public class AutoCrafter extends SlimefunItem implements EnergyNetComponent {
         for (ItemStack[] input : RecipeType.getRecipeInputList(mblock)) {
             if (isCraftable(menu, input)) {
                 ItemStack output = RecipeType.getRecipeOutputList(mblock, input).clone();
-                if (!menu.fits(output, getOutputSlots())) {
+                ItemStack[] outputs = Utils.withEmptyContainers(output, Arrays.stream(input).filter(Objects::nonNull).collect(Collectors.toList()));
+                if (!InvUtils.fitAll(menu.toInventory(), outputs, getOutputSlots())) {
                     return;
                 }
-                craft(output, menu);
+                craft(outputs, menu, input);
                 removeCharge(block.getLocation(), getEnergyConsumption());
                 return;
             }
@@ -284,8 +290,7 @@ public class AutoCrafter extends SlimefunItem implements EnergyNetComponent {
     private boolean isCraftable(BlockMenu inv, ItemStack[] recipe) {
         for (int j = 0; j < 9; j++) {
             ItemStack item = inv.getItemInSlot(getInputSlots()[j]);
-            if ((item != null && item.getAmount() == 1 && item.getType().getMaxStackSize() != 1)
-                || !SlimefunUtils.isItemSimilar(inv.getItemInSlot(getInputSlots()[j]), recipe[j], true)) {
+            if (!SlimefunUtils.isItemSimilar(item, recipe[j], true) || (item != null && usesUpTemplate(item, recipe[j]))) {
                 return false;
             }
         }
@@ -293,16 +298,21 @@ public class AutoCrafter extends SlimefunItem implements EnergyNetComponent {
         return true;
     }
 
-    private void craft(ItemStack output, BlockMenu inv) {
-        for (int j = 0; j < 9; j++) {
-            ItemStack item = inv.getItemInSlot(getInputSlots()[j]);
+    /** Whether the craft would empty a slot cargo refills, which it only does while the slot holds an item. */
+    private static boolean usesUpTemplate(ItemStack item, ItemStack ingredient) {
+        return item.getType().getMaxStackSize() != 1 && item.getAmount() <= ingredient.getAmount();
+    }
 
-            if (item != null && item.getType() != MaterialCompat.safe(XMaterial.AIR)) {
-                inv.consumeItem(getInputSlots()[j]);
+    private void craft(ItemStack[] outputs, BlockMenu inv, ItemStack[] recipe) {
+        for (int j = 0; j < 9; j++) {
+            if (recipe[j] != null) {
+                inv.consumeItem(getInputSlots()[j], recipe[j].getAmount());
             }
         }
 
-        inv.pushItem(output, outputSlots);
+        for (ItemStack output : outputs) {
+            inv.pushItem(output, getOutputSlots());
+        }
     }
 
     static void borders(BlockMenuPreset preset, int[] border, int[] inputBorder, int[] outputBorder) {

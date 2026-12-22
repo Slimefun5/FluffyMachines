@@ -4,6 +4,7 @@ import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.handlers.SimpleBlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.common.ChatColors;
+import io.github.thebusybiscuit.slimefun5.libraries.dough.items.ItemUtils;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.protection.Interaction;
 import io.github.thebusybiscuit.slimefun5.utils.ChestMenuUtils;
 import io.ncbpfluffybear.fluffymachines.FluffyMachines;
@@ -125,6 +126,29 @@ public final class Utils {
             }
 
         };
+    }
+
+    /**
+     * The result of a craft and beside it the empty bucket or bottle of every ingredient that leaves one.
+     *
+     * @param ingredients what the craft takes, in the amounts it takes
+     */
+    @Nonnull
+    public static ItemStack[] withEmptyContainers(@Nonnull ItemStack result, @Nonnull List<ItemStack> ingredients) {
+        List<ItemStack> outputs = new ArrayList<>();
+        outputs.add(result);
+
+        for (ItemStack ingredient : ingredients) {
+            ItemStack container = ingredient.clone();
+            container.setAmount(1);
+            ItemUtils.consumeItem(container, true);
+
+            if (container.getType() != Material.AIR && container.getAmount() > 0) {
+                outputs.add(new ItemStack(container.getType(), ingredient.getAmount()));
+            }
+        }
+
+        return outputs.toArray(new ItemStack[0]);
     }
 
     public static void giveOrDropItem(Player p, ItemStack toGive) {
