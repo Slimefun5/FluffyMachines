@@ -233,10 +233,12 @@ public class AdvancedAutoDisenchanter extends SlimefunItem implements EnergyNetC
         enchantedMeta.addStoredEnchant(outputEnchant, disenchants.get(outputEnchant), true);
         enchantedBook.setItemMeta(enchantedMeta);
 
-        // Remove enchant from input
-        input.removeEnchantment(outputEnchant);
+        // Only one item of the stack is disenchanted
+        ItemStack disenchantedItem = input.clone();
+        disenchantedItem.setAmount(1);
+        disenchantedItem.removeEnchantment(outputEnchant);
 
-        inv.pushItem(input, OUTPUT_SLOTS);
+        inv.pushItem(disenchantedItem, OUTPUT_SLOTS);
         inv.pushItem(enchantedBook, OUTPUT_SLOTS);
         inv.consumeItem(ITEM_SLOT);
         inv.consumeItem(BOOK_SLOT);
