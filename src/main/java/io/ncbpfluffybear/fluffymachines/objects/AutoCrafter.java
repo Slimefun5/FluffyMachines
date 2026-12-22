@@ -25,6 +25,7 @@ import io.github.thebusybiscuit.slimefun5.libraries.dough.items.CustomItemStack;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.protection.Interaction;
 import org.bukkit.Material;
 import io.ncbpfluffybear.fluffymachines.utils.MaterialCompat;
+import io.ncbpfluffybear.fluffymachines.utils.StoredEnchantments;
 import io.ncbpfluffybear.fluffymachines.utils.Utils;
 import io.github.thebusybiscuit.slimefun5.libraries.xseries.XMaterial;
 import org.bukkit.block.Block;
@@ -289,12 +290,16 @@ public class AutoCrafter extends SlimefunItem implements EnergyNetComponent {
     private boolean isCraftable(BlockMenu inv, ItemStack[] recipe) {
         for (int j = 0; j < 9; j++) {
             ItemStack item = inv.getItemInSlot(getInputSlots()[j]);
-            if (!SlimefunUtils.isItemSimilar(item, recipe[j], true) || (item != null && usesUpTemplate(item, recipe[j]))) {
+            if (!isIngredient(item, recipe[j]) || (item != null && usesUpTemplate(item, recipe[j]))) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static boolean isIngredient(ItemStack item, ItemStack ingredient) {
+        return SlimefunUtils.isItemSimilar(item, ingredient, true) && StoredEnchantments.match(item, ingredient);
     }
 
     /** Whether the craft would empty a slot cargo refills, which it only does while the slot holds an item. */
