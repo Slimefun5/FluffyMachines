@@ -33,7 +33,8 @@ final class RequiredSlimefun {
         String name = addon.getName();
         addon.getLogger().severe(name + " needs Slimefun " + OLDEST_VERSION + " or newer, but this server runs " + Slimefun.getVersion()
             + ". " + name + " stays disabled. Update Slimefun, then restart the server."
-            + " Until then do not break the machines and blocks of " + name + ": for now they are plain blocks, and breaking one loses its contents.");
+            + " Until then do not break or place the machines and blocks of " + name
+            + ": for now they are plain blocks, so breaking one loses it with its contents, and one placed now stays plain.");
         addon.getServer().getPluginManager().disablePlugin(addon);
     }
 }
