@@ -1,5 +1,6 @@
 package io.ncbpfluffybear.fluffymachines.utils;
 
+import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.handlers.SimpleBlockBreakHandler;
@@ -149,6 +150,49 @@ public final class Utils {
         }
 
         return outputs.toArray(new ItemStack[0]);
+    }
+
+    /**
+     * Whether all of {@code outputs} have room in the given slots at once.
+     *
+     * @implNote dough's {@code InvUtils#fitAll} ignores the Slimefun id a menu merges by, so a vanilla item renamed like
+     *           the output looked like room for it, and the output was lost.
+     */
+    public static boolean fitAll(@Nonnull BlockMenu menu, @Nonnull ItemStack[] outputs, @Nonnull int[] slots) {
+        ItemStack[] held = new ItemStack[slots.length];
+        for (int i = 0; i < slots.length; i++) {
+            held[i] = menu.getItemInSlot(slots[i]);
+        }
+
+        for (ItemStack output : outputs) {
+            if (!place(held, output)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean place(ItemStack[] held, ItemStack output) {
+        for (int i = 0; i < held.length; i++) {
+            if (held[i] == null || held[i].getType() == Material.AIR) {
+                held[i] = output;
+                return true;
+            } else if (canMerge(held[i], output)) {
+                ItemStack merged = held[i].clone();
+                merged.setAmount(held[i].getAmount() + output.getAmount());
+                held[i] = merged;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean canMerge(ItemStack held, ItemStack output) {
+        return held.getAmount() + output.getAmount() <= held.getMaxStackSize()
+                && ItemUtils.canStack(output, held)
+                && SlimefunItem.getByItem(output) == SlimefunItem.getByItem(held);
     }
 
     public static void giveOrDropItem(Player p, ItemStack toGive) {

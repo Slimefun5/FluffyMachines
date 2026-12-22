@@ -21,7 +21,6 @@ import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
 import me.mrCookieSlime.Slimefun.api.inventory.DirtyChestMenu;
 import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
-import io.github.thebusybiscuit.slimefun5.libraries.dough.inventory.InvUtils;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.items.CustomItemStack;
 import io.github.thebusybiscuit.slimefun5.libraries.dough.protection.Interaction;
 import org.bukkit.Material;
@@ -277,7 +276,7 @@ public class AutoCrafter extends SlimefunItem implements EnergyNetComponent {
             if (isCraftable(menu, input)) {
                 ItemStack output = RecipeType.getRecipeOutputList(mblock, input).clone();
                 ItemStack[] outputs = Utils.withEmptyContainers(output, Arrays.stream(input).filter(Objects::nonNull).collect(Collectors.toList()));
-                if (!InvUtils.fitAll(menu.toInventory(), outputs, getOutputSlots())) {
+                if (!Utils.fitAll(menu, outputs, getOutputSlots())) {
                     return;
                 }
                 craft(outputs, menu, input);
